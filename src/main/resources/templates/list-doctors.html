@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Doctor List</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+<!-- ✅ Navbar -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<!-- ✅ Page Content -->
+<div class="flex-grow">
+    <div class="max-w-4xl mx-auto mt-10 bg-white p-6 rounded shadow">
+
+        <!-- Header with Add Button -->
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-2xl font-bold">List of Doctors</h2>
+            <a href="/doctors/add" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow text-sm font-semibold">
+                + Add Doctor
+            </a>
+        </div>
+
+        <!-- Doctor Table -->
+        <table class="w-full table-auto">
+            <thead>
+                <tr class="bg-gray-200 text-gray-700 uppercase text-sm">
+                    <th class="px-4 py-2">Name</th>
+                    <th class="px-4 py-2">Specialization</th>
+                    <th class="px-4 py-2">Contact</th>
+                    <th class="px-4 py-2">Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="doc : ${doctors}" class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-2" th:text="${doc.name}"></td>
+                    <td class="px-4 py-2" th:text="${doc.specialization}"></td>
+                    <td class="px-4 py-2" th:text="${doc.contact}"></td>
+                    <td class="px-4 py-2" th:text="${doc.email}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ✅ Optional Footer -->
+<div th:replace="fragments/fotter :: footer"></div>
+
+</body>
+</html>

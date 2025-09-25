@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>All Sales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<!-- ✅ Navbar Fragment -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<!-- ✅ Main Container -->
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Header and Action Button -->
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-3xl font-bold text-gray-800">All Sales</h2>
+        <a href="/sales/add"
+           class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded shadow">
+            + New Sale
+        </a>
+    </div>
+
+    <!-- Sales Table -->
+    <div class="overflow-x-auto bg-white shadow rounded">
+        <table class="min-w-full text-sm text-left text-gray-800">
+            <thead class="bg-gray-100 uppercase text-xs font-semibold border-b">
+                <tr>
+                    <th class="px-6 py-3">ID</th>
+                    <th class="px-6 py-3">Customer</th>
+                    <th class="px-6 py-3">Date</th>
+                    <th class="px-6 py-3">Total Amount</th>
+                    <th class="px-6 py-3 text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="sale : ${sales}" class="border-b hover:bg-gray-50">
+                    <td class="px-6 py-3" th:text="${sale.id}"></td>
+                    <td class="px-6 py-3" th:text="${sale.customer.name}"></td>
+                    <td class="px-6 py-3" th:text="${sale.date}"></td>
+                    <td class="px-6 py-3 font-semibold text-green-700" th:text="${sale.totalAmount} + ' ₹'"></td>
+                    <td class="px-6 py-3 text-center">
+                        <a th:href="@{/sales/invoice/{id}(id=${sale.id})}"
+                           class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded shadow text-sm">
+                            View Invoice
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+<!-- <div th:replace="fragments/fotter :: footer"></div> -->
+</body>
+</html>
+	

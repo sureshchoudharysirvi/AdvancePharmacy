@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Create Sale</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        footer {
+            position: sticky;
+            bottom: 0;
+            width: 100%;
+            background: #f3f4f6;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col font-sans">
+    <!-- ✅ Navbar -->
+    <div th:replace="fragments/navbar :: navbar"></div>
+
+    <!-- ✅ Page Content -->
+    <div class="flex-grow">
+        <div class="max-w-8xl mx-auto mt-3 px-4">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 uppercase">🛒 Create New Sale</h2>
+
+            <form th:action="@{/sales/save}" method="post" class="space-y-6" id="saleForm">
+                <!-- ✅ Select Customer + Phone -->
+                <div class="flex items-center space-x-6">
+                    <label class="font-bold text-gray-700 uppercase flex items-center gap-2"> 👤 </label>
+                    <select name="customerId" id="customerSelect"
+                            class="border border-gray-300 rounded-md p-2 w-64 hover:border-blue-500 hover:ring-2 hover:ring-blue-300 focus:outline-none font-semibold uppercase"
+                            onchange="showCustomerDetails()" required>
+                        <option value="">-- Choose Customer --</option>
+                        <option th:each="c : ${customers}" th:value="${c.id}" th:data-address="${c.address}" th:data-phone="${c.phone}" th:text="${c.name}"></option>
+                    </select>
+                    <p class="text-gray-700 font-bold uppercase">PHONE NUMBER</p>
+                    <span id="customerPhone" class="border border-gray-300 rounded-md p-2 w-64 font-semibold uppercase"></span>
+                    <span class="text-gray-700 font-bold uppercase text-sm ml">Address:</span>
+                    <p id="customerAddress" class="border border-gray-300 rounded-md p-2 w-64 font-semibold uppercase"></p>
+                </div>
+
+                <!-- ✅ Select Doctor -->
+                <div class="mt-4">
+                    <label for="doctorSelect" class="block text-sm font-bold text-gray-700 uppercase mb-1">👨‍⚕️ Select Doctor</label>
+                    <select name="doctorId" id="doctorSelect"
+                            class="border border-gray-300 rounded-md p-2 w-64 hover:border-blue-500 hover:ring-2 hover:ring-blue-300 focus:outline-none font-semibold uppercase"
+                            required>
+                        <option value="">-- Choose Doctor --</option>
+                        <option th:each="d : ${doctors}" th:value="${d.id}" th:text="${d.name + ' - ' + d.specialization}"></option>
+                    </select>
+                </div>
+
+                <!-- ✅ Medicine Table -->
+                <div class="overflow-x-auto mt-6">
+                    <table class="w-full border border-black text-sm">
+                        <thead class="bg-gray-100 text-gray-700 uppercase">
+                            <tr class="border border-black">
+                                <th class="p-2 border border-black">No</th>
+                                <th class="p-2 border border-black">📡 Barcode</th>
+                                <th class="p-2 border border-black">💊 Medicine</th>
+                                <th class="p-2 border border-black">📦 Quantity</th>
+                                <th class="p-2 border border-black text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicine-items">
+                            <!-- Default empty row -->
+                            <tr class="medicine-row">
+                                <td class="p-2 border border-black index-cell">1</td>
+                                <td class="p-2 border border-black">
+                                    <input type="text" class="barcode-input w-full border border-gray-300 rounded p-1" placeholder="Scan Barcode" />
+                                </td>
+                                <td class="p-2 border border-black">
+                                    <input type="text" class="medicine-name-input w-full border border-gray-300 rounded p-1" readonly />
+                                    <input type="hidden" name="medicineId" class="medicine-id-hidden" />
+                                </td>
+                                <td class="p-2 border border-black">
+                                    <input type="number" name="quantities" min="1" class="w-full border border-gray-300 rounded p-1" />
+                                </td>
+                                <td class="p-2 border border-black text-center">
+                                    <button type="button" class="btn-remove bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded font-bold uppercase">Remove</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ✅ Submit Button -->
+                <div>
+                    <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg text-lg font-bold uppercase">
+                        💰 Submit Sale
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ✅ Sticky Footer -->
+    <footer th:replace="fragments/fotter :: footer"></footer>
+
+    <!-- ✅ JavaScript Section -->
+<script>
+    let rowCount = 1; // default row
+
+    function showCustomerDetails() {
+        const select = document.getElementById('customerSelect');
+        const selectedOption = select.options[select.selectedIndex];
+        document.getElementById('customerPhone').textContent = selectedOption.getAttribute('data-phone') || '';
+        document.getElementById('customerAddress').textContent = selectedOption.getAttribute('data-address') || '';
+    }
+
+    // ✅ Prevent Enter in quantity from submitting form
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && e.target.getAttribute("name") === "quantities") {
+            e.preventDefault();
+            // optional: move focus to next barcode input
+            addNewRow();
+            document.querySelector("#medicine-items tr:last-child .barcode-input").focus();
+        }
+    });
+
+    // ✅ Handle Enter in barcode input
+    document.addEventListener("keydown", async function (e) {
+        if (e.key === "Enter" && e.target.classList.contains("barcode-input")) {
+            e.preventDefault();
+            const barcode = e.target.value.trim();
+            if (!barcode) return;
+
+            try {
+                const response = await fetch(`/api/medicines/barcode/${barcode}`);
+                if (!response.ok) throw new Error("Medicine not found");
+
+                const medicine = await response.json();
+
+                // Check if already exists
+                const existingRow = Array.from(document.querySelectorAll(".medicine-row"))
+                    .find(r => r.querySelector(".medicine-id-hidden").value == medicine.id);
+
+                if (existingRow) {
+                    const qtyInput = existingRow.querySelector('input[name="quantities"]');
+                    qtyInput.value = parseInt(qtyInput.value || "0") + 1;
+                    e.target.value = ""; // clear scanned
+                    existingRow.querySelector('input[name="quantities"]').focus();
+                } else {
+                    const row = e.target.closest(".medicine-row");
+                    row.querySelector(".medicine-name-input").value = `${medicine.name} (${medicine.quantity})`;
+                    row.querySelector(".medicine-id-hidden").value = medicine.id;
+                    row.querySelector('input[name="quantities"]').value = 1;
+
+                    addNewRow();
+                    document.querySelector("#medicine-items tr:last-child .barcode-input").focus();
+                }
+            } catch (err) {
+                alert(err.message);
+                const row = e.target.closest(".medicine-row");
+                row.querySelector(".medicine-name-input").value = "";
+                row.querySelector(".medicine-id-hidden").value = "";
+                row.querySelector('input[name="quantities"]').value = "";
+            }
+        }
+    });
+
+    // ✅ Before submitting form → remove empty rows
+    document.getElementById("saleForm").addEventListener("submit", function () {
+        document.querySelectorAll(".medicine-row").forEach(row => {
+            const medId = row.querySelector(".medicine-id-hidden").value;
+            const qty = row.querySelector('input[name="quantities"]').value;
+            if (!medId || !qty || parseInt(qty) <= 0) {
+                row.remove();
+            }
+        });
+        updateRowIndexes();
+    });
+
+    function addNewRow() {
+        rowCount++;
+        const container = document.getElementById("medicine-items");
+        const row = document.createElement("tr");
+        row.classList.add("medicine-row");
+
+        row.innerHTML = `
+            <td class="p-2 border border-black index-cell">${rowCount}</td>
+            <td class="p-2 border border-black">
+                <input type="text" class="barcode-input w-full border border-gray-300 rounded p-1" placeholder="Scan Barcode" />
+            </td>
+            <td class="p-2 border border-black">
+                <input type="text" class="medicine-name-input w-full border border-gray-300 rounded p-1" readonly />
+                <input type="hidden" name="medicineId" class="medicine-id-hidden" />
+            </td>
+            <td class="p-2 border border-black">
+                <input type="number" name="quantities" min="1" class="w-full border border-gray-300 rounded p-1" />
+            </td>
+            <td class="p-2 border border-black text-center">
+                <button type="button" class="btn-remove bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded font-bold uppercase">Remove</button>
+            </td>
+        `;
+        container.appendChild(row);
+    }
+
+    document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("btn-remove")) {
+            const rows = document.querySelectorAll(".medicine-row");
+            if (rows.length > 1) {
+                e.target.closest(".medicine-row").remove();
+                updateRowIndexes();
+            }
+        }
+    });
+
+    function updateRowIndexes() {
+        const rows = document.querySelectorAll(".medicine-row");
+        rows.forEach((row, index) => {
+            row.querySelector(".index-cell").textContent = index + 1;
+        });
+        rowCount = rows.length;
+    }
+</script>
+</body>
+</html>

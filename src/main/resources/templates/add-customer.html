@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add Customer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<!-- ✅ Include Navbar -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="max-w-3xl mx-auto mt-10 p-8 bg-white shadow-lg rounded-lg">
+    <h2 class="text-2xl font-semibold text-gray-800 mb-6">Add / Edit Customer</h2>
+
+    <form th:action="@{/customers/save}" th:object="${customer}" method="post" class="space-y-5">
+
+        <!-- Name -->
+        <div>
+            <label class="block text-gray-700 font-medium mb-1">Name</label>
+            <input type="text" th:field="*{name}" class="w-full border border-gray-300 px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <div class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+        </div>
+
+        <!-- Email -->
+        <div>
+            <label class="block text-gray-700 font-medium mb-1">Email</label>
+            <input type="email" th:field="*{email}" class="w-full border border-gray-300 px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <div class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        </div>
+
+        <!-- Phone -->
+        <div>
+            <label class="block text-gray-700 font-medium mb-1">Phone</label>
+            <input type="text" th:field="*{phone}" class="w-full border border-gray-300 px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <div class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+        </div>
+
+        <!-- Address -->
+        <div>
+            <label class="block text-gray-700 font-medium mb-1">Address</label>
+            <textarea th:field="*{address}" class="w-full border border-gray-300 px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex gap-4">
+            <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700 transition">Save</button>
+            <a href="/customers/list" class="bg-gray-500 text-white px-5 py-2 rounded hover:bg-gray-600 transition">Back to List</a>
+        </div>
+    </form>
+</div>
+
+<!-- ✅ Include Footer -->
+<div th:replace="fragments/fotter :: footer"></div>
+
+</body>
+</html>

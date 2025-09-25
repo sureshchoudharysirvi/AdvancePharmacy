@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add Medicine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<!-- Navbar -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<!-- Form Container -->
+<div class="max-w-4xl mx-auto mt-10 p-8 bg-white shadow-md rounded-lg">
+    <h2 class="text-2xl font-semibold text-gray-800 mb-6">Add / Edit Medicine</h2>
+
+    <form th:action="@{/medicines/save}" th:object="${medicine}" method="post" class="space-y-6">
+        <table class="w-full table-auto border-separate [border-spacing:0.75rem]">
+            <tbody>
+                <!-- Name -->
+                <tr>
+                    <td class="font-medium text-gray-700 w-1/4">Name</td>
+                    <td>
+                        <input type="text" th:field="*{name}" class="w-full border border-gray-300 px-4 py-2 rounded" />
+                        <div class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </td>
+                </tr>
+
+                <!-- Company -->
+                <tr>
+                    <td class="font-medium text-gray-700">Company</td>
+                    <td>
+                        <input type="text" th:field="*{company}" class="w-full border border-gray-300 px-4 py-2 rounded" />
+                        <div class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('company')}" th:errors="*{company}"></div>
+                    </td>
+                </tr>
+
+                <!-- Category -->
+                <tr>
+                    <td class="font-medium text-gray-700">Category</td>
+                    <td>
+                        <input type="text" th:field="*{category}" class="w-full border border-gray-300 px-4 py-2 rounded" />
+                        <div class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                    </td>
+                </tr>
+
+                <!-- Barcode -->
+                <tr>
+                    <td class="font-medium text-gray-700">Barcode</td>
+                    <td>
+                        <input type="text" th:field="*{barcode}" class="w-full border border-gray-300 px-4 py-2 rounded" placeholder="Scan or enter barcode" />
+                        <div class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('barcode')}" th:errors="*{barcode}"></div>
+                    </td>
+                </tr>
+
+                <!-- Quantity -->
+                <tr>
+                    <td class="font-medium text-gray-700">Quantity</td>
+                    <td>
+                        <input type="number" th:field="*{quantity}" class="w-full border border-gray-300 px-4 py-2 rounded" />
+                        <div class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+                    </td>
+                </tr>
+
+                <!-- Price -->
+                <tr>
+                    <td class="font-medium text-gray-700">Price (₹)</td>
+                    <td>
+                        <input type="number" step="0.01" th:field="*{price}" class="w-full border border-gray-300 px-4 py-2 rounded" />
+                        <div class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                    </td>
+                </tr>
+
+                <!-- Expiry Date -->
+                <tr>
+                    <td class="font-medium text-gray-700">Expiry Date</td>
+                    <td>
+                        <input type="date" th:field="*{expiryDate}" class="w-full border border-gray-300 px-4 py-2 rounded" />
+                        <div class="text-red-500 text-sm mt-1" th:if="${#fields.hasErrors('expiryDate')}" th:errors="*{expiryDate}"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Buttons -->
+        <div class="flex gap-4 mt-6">
+            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition">Save</button>
+            <a href="/medicines/list" class="bg-gray-600 text-white px-6 py-2 rounded hover:bg-gray-700 transition">Back to List</a>
+        </div>
+    </form>
+</div>
+
+<!-- Footer -->
+<div th:replace="fragments/fotter :: footer"></div>
+
+</body>
+</html>

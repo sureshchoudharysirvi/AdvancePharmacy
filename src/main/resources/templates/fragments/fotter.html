@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Footer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<div th:fragment="footer">
+    <footer class="bg-gray-800 text-white mt-10">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex justify-between items-center">
+            <p class="text-sm">&copy; 2025 Pharmacy App. All rights reserved.</p>
+            <div class="flex space-x-4">
+                <a href="/about" class="text-sm hover:text-teal-300">About</a>
+                <a href="/contact" class="text-sm hover:text-teal-300">Contact</a>
+                <a href="/privacy" class="text-sm hover:text-teal-300">Privacy</a>
+            </div>
+        </div>
+    </footer>
+</div>
+</body>
+</html>
